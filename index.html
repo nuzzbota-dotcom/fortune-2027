@@ -281,7 +281,7 @@
   <div class="f27-share">
     <button type="button" class="f27-share-btn" id="f27-share-btn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
-      친구들에게도 공유하기
+      내 운세 결과 친구에게 공유하기
     </button>
     <p class="f27-share-msg" id="f27-share-msg" aria-live="polite"></p>
   </div>
@@ -413,6 +413,7 @@
       + '<div class="f27-lucky">행운의 컬러: <strong>' + luckyColor + '</strong> · 행운의 숫자: <strong>' + luckyNum + '</strong> · 주목할 달: <strong>' + bestMonth + '월</strong></div>'
       + '<p class="f27-note">※ 본 결과는 생년월일과 정미년(丁未年) 간지 관계를 단순화한 재미용 콘텐츠입니다.' + solarNote + '</p>';
     res.style.display = 'block';
+    window.__f27Result = { y:y, ganji:ganji, animal:animal, tag:rel.tag, avg:avg, sMoney:sMoney, sWork:sWork, sRel:sRel, sHealth:sHealth, luckyColor:luckyColor, luckyNum:luckyNum, bestMonth:bestMonth };
   });
 
   var SHARE_URL = 'https://nuzzbota-dotcom.github.io/fortune-2027/';
@@ -452,21 +453,127 @@
     }
   }
 
+  var BLOG_URL = 'https://blog.naver.com/rice-eat/224528057809';
+
+  function makeResultImage(r) {
+    var c = document.createElement('canvas');
+    c.width = 1080; c.height = 1350;
+    var x = c.getContext('2d');
+    x.fillStyle = '#fff7ed'; x.fillRect(0,0,1080,1350);
+    x.fillStyle = '#ffffff';
+    x.beginPath(); x.roundRect(60,60,960,1230,40); x.fill();
+    x.textAlign = 'center';
+    x.fillStyle = '#c2410c';
+    x.font = 'bold 54px sans-serif';
+    x.fillText('2027년 정미년 내 운세', 540, 190);
+    x.fillStyle = '#6b7280';
+    x.font = '38px sans-serif';
+    x.fillText(r.y + '년생 · ' + r.ganji + ' ' + r.animal + ' · ' + r.tag, 540, 260);
+    x.fillStyle = '#111827';
+    x.font = 'bold 120px sans-serif';
+    x.fillText('종합 ' + r.avg + '점', 540, 430);
+    var rows = [['재물운',r.sMoney],['직장·학업운',r.sWork],['인간관계·애정운',r.sRel],['건강·컨디션',r.sHealth]];
+    rows.forEach(function(row,i){
+      var yy = 560 + i*130;
+      x.textAlign = 'left';
+      x.fillStyle = '#111827';
+      x.font = 'bold 42px sans-serif';
+      x.fillText(row[0], 140, yy);
+      x.textAlign = 'right';
+      x.fillStyle = '#c2410c';
+      x.fillText(row[1] + '점', 940, yy);
+      x.fillStyle = '#e5e7eb';
+      x.beginPath(); x.roundRect(140, yy+24, 800, 18, 9); x.fill();
+      x.fillStyle = '#ea580c';
+      x.beginPath(); x.roundRect(140, yy+24, 800*row[1]/100, 18, 9); x.fill();
+    });
+    x.textAlign = 'center';
+    x.fillStyle = '#7c2d12';
+    x.font = '40px sans-serif';
+    x.fillText('행운의 컬러 ' + r.luckyColor + ' · 숫자 ' + r.luckyNum + ' · 주목할 달 ' + r.bestMonth + '월', 540, 1130);
+    x.fillStyle = '#9ca3af';
+    x.font = '34px sans-serif';
+    x.fillText('내 운세도 확인하기 → blog.naver.com/rice-eat', 540, 1210);
+    return c;
+  }
+
+
+  function makePromoImage() {
+    var c = document.createElement('canvas');
+    c.width = 1080; c.height = 1350;
+    var x = c.getContext('2d');
+    x.fillStyle = '#fff7ed'; x.fillRect(0,0,1080,1350);
+    x.fillStyle = '#ffffff';
+    x.beginPath(); x.roundRect(60,60,960,1230,40); x.fill();
+    x.textAlign = 'center';
+    x.fillStyle = '#c2410c';
+    x.font = 'bold 76px sans-serif';
+    x.fillText('2027년 정미년', 540, 330);
+    x.fillText('내 운세 확인하기', 540, 440);
+    x.fillStyle = '#374151';
+    x.font = '44px sans-serif';
+    x.fillText('생년월일만 넣으면', 540, 590);
+    x.fillText('재물운 · 직장운 · 건강운까지', 540, 660);
+    x.fillText('몇 점인지 바로 확인!', 540, 730);
+    x.fillStyle = '#c2410c';
+    x.beginPath(); x.roundRect(240,830,600,130,65); x.fill();
+    x.fillStyle = '#ffffff';
+    x.font = 'bold 52px sans-serif';
+    x.fillText('내 운세 보러 가기', 540, 915);
+    x.fillStyle = '#9ca3af';
+    x.font = '36px sans-serif';
+    x.fillText('blog.naver.com/rice-eat', 540, 1130);
+    return c;
+  }
+
   document.getElementById('f27-share-btn').addEventListener('click', function () {
     shareMsg.style.display = 'none';
-    if (navigator.share) {
-      navigator.share({
-        title: SHARE_TITLE,
-        text: SHARE_TEXT,
-        url: SHARE_URL
-      }).catch(function (err) {
-        if (err && err.name === 'AbortError') return;
-        copyLink();
-      });
-    } else {
-      copyLink();
+    var r = window.__f27Result;
+    if (!r) {
+      var ptext = '2027년 정미년 내 운세 확인하기\n생년월일 넣으면 재물운·건강운 몇 점인지 바로 확인해 보세요\n' + BLOG_URL;
+      var pcanvas = makePromoImage();
+      pcanvas.toBlob(function (blob) {
+        var pfile = new File([blob], 'fortune-2027.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [pfile] })) {
+          navigator.share({ title: SHARE_TITLE, text: ptext, files: [pfile] }).catch(function (err) {
+            if (err && err.name === 'AbortError') return;
+            downloadImage(pcanvas);
+          });
+        } else {
+          downloadImage(pcanvas);
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(ptext).then(function(){ showShareMsg('운세 확인 이미지를 저장하고 공유 문구를 복사했어요'); });
+          }
+        }
+      }, 'image/png');
+      return;
     }
+    var text = '내 2027년 운세는 종합 ' + r.avg + '점! 재물운 ' + r.sMoney + '점, 건강운 ' + r.sHealth + '점\n너도 확인해 봐 → ' + BLOG_URL;
+    var canvas = makeResultImage(r);
+    canvas.toBlob(function (blob) {
+      var file = new File([blob], 'my-2027-fortune.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ title: SHARE_TITLE, text: text, files: [file] }).catch(function (err) {
+          if (err && err.name === 'AbortError') return;
+          downloadImage(canvas);
+        });
+      } else {
+        downloadImage(canvas);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function(){ showShareMsg('결과 이미지를 저장하고 공유 문구를 복사했어요'); });
+        }
+      }
+    }, 'image/png');
   });
+
+  function downloadImage(canvas) {
+    var a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = 'my-2027-fortune.png';
+    a.click();
+    showShareMsg('결과 이미지를 저장했어요. 친구에게 보내보세요');
+  }
+
 })();
 </script>
 

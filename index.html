@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="양력 생년월일을 입력하면 2027년 정미년(丁未年) 간이 운세를 바로 확인할 수 있습니다.">
+  <link rel="icon" href="data:,">
+  <title>2027년 나의 운세 확인하기</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px 16px max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      background: #f3f4f6;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    }
+    #f2027-app {
+      max-width: 480px;
+      margin: 24px auto;
+      padding: 24px 20px;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      background: #ffffff;
+      color: #1f2937;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+    }
+    #f2027-app .f27-title {
+      margin: 0 0 6px;
+      font-size: 20px;
+      line-height: 1.35;
+      font-weight: 700;
+      text-align: center;
+      color: #111827;
+      word-break: keep-all;
+    }
+    #f2027-app .f27-sub {
+      margin: 0 0 18px;
+      font-size: 13px;
+      line-height: 1.5;
+      text-align: center;
+      color: #6b7280;
+      word-break: keep-all;
+    }
+    #f2027-app .f27-inputs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    #f2027-app .f27-field {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    #f2027-app .f27-field.year { flex: 1.4; }
+    #f2027-app label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #4b5563;
+    }
+    #f2027-app input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #111827;
+      font: inherit;
+      font-size: 15px;
+      text-align: center;
+      outline: none;
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+    #f2027-app input::-webkit-outer-spin-button,
+    #f2027-app input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    #f2027-app input:focus {
+      border-color: #c2410c;
+      box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.14);
+    }
+    #f2027-app .f27-btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #c2410c;
+      color: #ffffff;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #f2027-app .f27-btn:hover { background: #9a3412; }
+    #f2027-app .f27-btn:active { background: #7c2d12; }
+    #f2027-app .f27-btn:focus-visible {
+      outline: 3px solid rgba(194, 65, 12, 0.35);
+      outline-offset: 2px;
+    }
+    #f2027-app .f27-error {
+      display: none;
+      margin: 8px 0 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #dc2626;
+      text-align: center;
+      word-break: keep-all;
+    }
+    #f2027-app .f27-result {
+      display: none;
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px dashed #d1d5db;
+    }
+    #f2027-app .f27-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fff7ed;
+      color: #c2410c;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.5;
+      margin-bottom: 8px;
+      word-break: keep-all;
+    }
+    #f2027-app .f27-headline {
+      margin: 0 0 8px;
+      font-size: 17px;
+      line-height: 1.4;
+      font-weight: 700;
+      color: #111827;
+    }
+    #f2027-app .f27-summary {
+      margin: 0 0 14px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #374151;
+      word-break: keep-all;
+    }
+    #f2027-app .f27-grid {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    #f2027-app .f27-card {
+      padding: 12px;
+      border-radius: 10px;
+      background: #f9fafb;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #374151;
+      word-break: keep-all;
+    }
+    #f2027-app .f27-card-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #111827;
+    }
+    #f2027-app .f27-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    #f2027-app .f27-bar > span {
+      display: block;
+      height: 100%;
+      background: #ea580c;
+      border-radius: 999px;
+    }
+    #f2027-app .f27-lucky {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #fff7ed;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #7c2d12;
+      text-align: center;
+      word-break: keep-all;
+    }
+    #f2027-app .f27-note {
+      margin: 12px 0 0;
+      font-size: 11px;
+      color: #9ca3af;
+      text-align: center;
+      line-height: 1.4;
+      word-break: keep-all;
+    }
+    #f2027-app .f27-share {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid #e5e7eb;
+    }
+    #f2027-app .f27-share-btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid #c2410c;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #c2410c;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #f2027-app .f27-share-btn:hover { background: #fff7ed; }
+    #f2027-app .f27-share-btn:active { background: #ffedd5; }
+    #f2027-app .f27-share-btn:focus-visible {
+      outline: 3px solid rgba(194, 65, 12, 0.35);
+      outline-offset: 2px;
+    }
+    #f2027-app .f27-share-btn svg {
+      width: 18px;
+      height: 18px;
+      flex: none;
+    }
+    #f2027-app .f27-share-msg {
+      display: none;
+      margin: 8px 0 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #15803d;
+      text-align: center;
+      word-break: keep-all;
+    }
+    @media (max-width: 380px) {
+      body { padding-left: 10px; padding-right: 10px; }
+      #f2027-app { margin-top: 10px; padding: 20px 16px; }
+      #f2027-app .f27-title { font-size: 19px; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      #f2027-app .f27-bar > span { transition: width 0.45s ease; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="f2027-app">
+  <h1 class="f27-title">2027년 정미년(丁未年) 간이 운세</h1>
+  <p class="f27-sub">양력 생년월일을 입력하면 바로 결과를 확인할 수 있습니다.</p>
+
+  <form id="f27-form" novalidate>
+    <div class="f27-inputs">
+      <div class="f27-field year">
+        <label for="f27-year">출생연도</label>
+        <input id="f27-year" type="number" placeholder="예: 1990" min="1920" max="2026" inputmode="numeric" autocomplete="bday-year">
+      </div>
+      <div class="f27-field">
+        <label for="f27-month">월</label>
+        <input id="f27-month" type="number" placeholder="1~12" min="1" max="12" inputmode="numeric" autocomplete="bday-month">
+      </div>
+      <div class="f27-field">
+        <label for="f27-day">일</label>
+        <input id="f27-day" type="number" placeholder="1~31" min="1" max="31" inputmode="numeric" autocomplete="bday-day">
+      </div>
+    </div>
+    <button type="submit" class="f27-btn" id="f27-btn">2027년 운세 보기</button>
+    <p class="f27-error" id="f27-error" role="alert"></p>
+  </form>
+
+  <div class="f27-result" id="f27-result" aria-live="polite"></div>
+
+  <div class="f27-share">
+    <button type="button" class="f27-share-btn" id="f27-share-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+      친구들에게도 공유하기
+    </button>
+    <p class="f27-share-msg" id="f27-share-msg" aria-live="polite"></p>
+  </div>
+</div>
+
+<script>
+(function () {
+  var STEMS = ['갑', '을', '병', '정', '무', '기', '경', '신', '임', '계'];
+  var STEM_ELEMS = ['목(木)', '목(木)', '화(火)', '화(火)', '토(土)', '토(土)', '금(金)', '금(金)', '수(水)', '수(水)'];
+  var BRANCHES = ['자', '축', '인', '묘', '진', '사', '오', '미', '신', '유', '술', '해'];
+  var ANIMALS = ['쥐', '소', '호랑이', '토끼', '용', '뱀', '말', '양', '원숭이', '닭', '개', '돼지'];
+
+  var ELEM_MSG = {
+    '목(木)': '나의 아이디어와 에너지를 바깥으로 펼쳐 보이기 좋은 해입니다. 무리한 확장만 줄이면 성장이 눈에 띕니다.',
+    '화(火)': '동료와 협업하거나 경쟁 속에서 존재감이 커지는 흐름입니다. 감정적 결정보다 속도 조절이 열쇠입니다.',
+    '토(土)': '도움과 지원운이 들어와 기반을 다지기 유리합니다. 미뤄둔 공부·자격·자산 정리에 집중해 보세요.',
+    '금(金)': '압박감과 책임이 따를 수 있지만 그만큼 실력과 평판을 키우는 해입니다. 원칙을 지키면 보상이 뒤따릅니다.',
+    '수(水)': '실리와 성과를 챙길 기회가 많아집니다. 다만 체력 소모가 커질 수 있으니 휴식과 일정 관리가 중요합니다.'
+  };
+
+  var BRANCH_REL = {
+    6:  { tag: '합(合) · 조화', note: '오미합의 기운으로 귀인과 협업운이 유리한 흐름입니다.' },
+    11: { tag: '삼합 · 확장', note: '해묘미 삼합의 기운으로 새로운 모임과 기회의 폭이 넓어집니다.' },
+    3:  { tag: '삼합 · 도약', note: '해묘미 삼합의 기운으로 준비한 일이 탄력을 받기 쉽습니다.' },
+    1:  { tag: '충(沖) · 변화', note: '축미충의 기운으로 이동·전환·리셋에 적합한 변동의 해입니다.' },
+    0:  { tag: '해(害) · 점검', note: '사소한 오해를 줄이고 문서·약속을 꼼꼼히 확인하면 무난합니다.' },
+    10: { tag: '파(破) · 정리', note: '묵은 습관이나 불필요한 관계를 정리하고 새 질서를 세울 때입니다.' },
+    7:  { tag: '본명 · 성찰', note: '같은 양띠 해를 맞아 내실을 다지고 방향성을 재정비하기 좋습니다.' }
+  };
+
+  var MONEY_TIPS = [
+    '충동 지출을 줄이고 고정비부터 점검하면 저축 여력이 커집니다.',
+    '수입 다각화나 부수입 아이디어가 실질적 성과로 이어지기 쉽습니다.',
+    '큰 투자보다 분할 접근과 현금 비중 유지가 마음을 편하게 해 줍니다.',
+    '주변 권유보다 직접 검증한 정보에 따라 움직여야 손실을 피합니다.',
+    '하반기로 갈수록 현금 흐름이 안정되니 상반기에는 씨앗을 뿌려 보세요.'
+  ];
+  var WORK_TIPS = [
+    '맡은 역할이 커지거나 새로운 프로젝트를 주도할 기회가 열립니다.',
+    '꼼꼼한 기록과 공유 습관이 상사·동료의 신뢰를 크게 끌어올립니다.',
+    '단기 성과에 조급해하기보다 하반기를 겨냥한 실력 축적이 유리합니다.',
+    '이직·부서 이동·학업 전환을 고민 중이라면 상반기 준비가 핵심입니다.',
+    '혼자 해결하려 하기보다 협업과 위임을 활용할수록 효율이 높아집니다.'
+  ];
+  var REL_TIPS = [
+    '솔직하고 간결한 대화가 오래된 오해를 자연스럽게 풀어 줍니다.',
+    '새로운 인맥보다 기존 소중한 관계를 챙길 때 뜻밖의 도움이 옵니다.',
+    '모임과 네트워킹에서 좋은 자극과 기회를 얻을 가능성이 높습니다.',
+    '상대에게 맞추기만 하기보다 건강한 선을 긋는 태도가 관계를 지킵니다.',
+    '가족·가까운 지인과 함께 보내는 시간이 정서적 안정의 버팀목이 됩니다.'
+  ];
+  var HEALTH_TIPS = [
+    '수면 시간과 식사 리듬만 규칙적으로 지켜도 컨디션이 확 달라집니다.',
+    '상체·허리 스트레칭과 가벼운 유산소로 쌓인 긴장을 자주 풀어 주세요.',
+    '화(火) 기운이 강한 해라 열감·피로 누적을 줄이는 수분 섭취가 좋습니다.',
+    '건강검진을 미뤄 왔다면 상반기 중에 기본 점검을 마쳐 두세요.',
+    '일과 휴식의 경계를 분명히 정해야 후반까지 페이스를 유지할 수 있습니다.'
+  ];
+  var COLORS = ['올리브 그린', '네이비 블루', '아이보리', '버건디', '머스터드 옐로', '차콜 그레이', '스카이 블루'];
+  var MONTHS_BEST = [2, 3, 5, 6, 8, 9, 10, 11];
+
+  function hashSeed(y, m, d) {
+    return ((y * 73856093) ^ (m * 19349663) ^ (d * 83492791) ^ 2027) >>> 0;
+  }
+  function score(seed, offset) {
+    var s = Math.abs(Math.sin(seed + offset * 97.13) * 10000);
+    return 62 + Math.floor((s - Math.floor(s)) * 37);
+  }
+  function cardHtml(label, val, text) {
+    return '<div class="f27-card">'
+      + '<div class="f27-card-head"><span>' + label + '</span><span>' + val + '점</span></div>'
+      + '<div class="f27-bar"><span style="width:' + val + '%"></span></div>'
+      + '<div>' + text + '</div>'
+      + '</div>';
+  }
+
+  document.getElementById('f27-form').addEventListener('submit', function (event) {
+    event.preventDefault();
+
+    var y = parseInt(document.getElementById('f27-year').value, 10);
+    var m = parseInt(document.getElementById('f27-month').value, 10);
+    var d = parseInt(document.getElementById('f27-day').value, 10);
+    var err = document.getElementById('f27-error');
+    var res = document.getElementById('f27-result');
+
+    var dt = new Date(y, m - 1, d);
+    var valid = y >= 1920 && y <= 2026 && m >= 1 && m <= 12 && d >= 1 && d <= 31
+      && dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+
+    if (!valid) {
+      err.textContent = '올바른 양력 생년월일을 입력해 주세요. (1920~2026년)';
+      err.style.display = 'block';
+      res.style.display = 'none';
+      return;
+    }
+    err.style.display = 'none';
+
+    var stemIdx = ((y - 4) % 10 + 10) % 10;
+    var branchIdx = ((y - 4) % 12 + 12) % 12;
+    var ganji = STEMS[stemIdx] + BRANCHES[branchIdx] + '년';
+    var animal = ANIMALS[branchIdx] + '띠';
+    var elem = STEM_ELEMS[stemIdx];
+    var rel = BRANCH_REL[branchIdx] || { tag: '평(平) · 균형', note: '큰 충돌 없이 꾸준함이 힘으로 작용하는 안정적인 흐름입니다.' };
+
+    var seed = hashSeed(y, m, d);
+    var sMoney = score(seed, 1);
+    var sWork = score(seed, 2);
+    var sRel = score(seed, 3);
+    var sHealth = score(seed, 4);
+    var avg = Math.round((sMoney + sWork + sRel + sHealth) / 4);
+
+    var luckyColor = COLORS[seed % COLORS.length];
+    var luckyNum = (seed % 9) + 1;
+    var bestMonth = MONTHS_BEST[(seed >>> 3) % MONTHS_BEST.length];
+    var solarNote = (m === 1 || (m === 2 && d <= 4))
+      ? ' · 입춘(2월 초) 이전 출생 시 전년도 띠로 보는 경우도 있습니다.' : '';
+
+    res.innerHTML = ''
+      + '<span class="f27-badge">' + y + '년생 · ' + ganji + ' ' + animal + ' · ' + rel.tag + '</span>'
+      + '<h2 class="f27-headline">2027년 종합 지수 ' + avg + '점</h2>'
+      + '<p class="f27-summary">타고난 연주 오행은 <strong>' + elem + '</strong>입니다. '
+      + ELEM_MSG[elem] + ' ' + rel.note + '</p>'
+      + '<div class="f27-grid">'
+      + cardHtml('재물운', sMoney, MONEY_TIPS[seed % MONEY_TIPS.length])
+      + cardHtml('직장·학업운', sWork, WORK_TIPS[(seed >>> 2) % WORK_TIPS.length])
+      + cardHtml('인간관계·애정운', sRel, REL_TIPS[(seed >>> 4) % REL_TIPS.length])
+      + cardHtml('건강·컨디션', sHealth, HEALTH_TIPS[(seed >>> 5) % HEALTH_TIPS.length])
+      + '</div>'
+      + '<div class="f27-lucky">행운의 컬러: <strong>' + luckyColor + '</strong> · 행운의 숫자: <strong>' + luckyNum + '</strong> · 주목할 달: <strong>' + bestMonth + '월</strong></div>'
+      + '<p class="f27-note">※ 본 결과는 생년월일과 정미년(丁未年) 간지 관계를 단순화한 재미용 콘텐츠입니다.' + solarNote + '</p>';
+    res.style.display = 'block';
+  });
+
+  var SHARE_URL = 'https://muse.ai/s/2027nyeon-nayi-unse-hwaginhagi-rg7bwgbyxwxtxl/aJzTvAEp3qoIrwqc5Ouk_q7JMqhL3Z1H_YJbEBCVl3E';
+  var SHARE_TITLE = '2027년 정미년 내 운세 확인하기';
+  var SHARE_TEXT = '생년월일 넣으면 재물운·건강운 몇 점인지 바로 확인해 보세요';
+  var shareMsg = document.getElementById('f27-share-msg');
+
+  function showShareMsg(text) {
+    shareMsg.textContent = text;
+    shareMsg.style.display = 'block';
+  }
+
+  function fallbackCopy(url) {
+    var ta = document.createElement('textarea');
+    ta.value = url;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    showShareMsg(ok ? '링크가 복사됐어요' : '링크 복사에 실패했어요. 잠시 후 다시 눌러 주세요.');
+  }
+
+  function copyLink() {
+    var url = SHARE_URL;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () {
+        showShareMsg('링크가 복사됐어요');
+      }, function () {
+        fallbackCopy(url);
+      });
+    } else {
+      fallbackCopy(url);
+    }
+  }
+
+  document.getElementById('f27-share-btn').addEventListener('click', function () {
+    shareMsg.style.display = 'none';
+    if (navigator.share) {
+      navigator.share({
+        title: SHARE_TITLE,
+        text: SHARE_TEXT,
+        url: SHARE_URL
+      }).catch(function (err) {
+        if (err && err.name === 'AbortError') return;
+        copyLink();
+      });
+    } else {
+      copyLink();
+    }
+  });
+})();
+</script>
+
+</body>
+</html>
